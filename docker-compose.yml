@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  hunyuan3d:
+    image: tencent/hunyuan3d-2:latest
+    container_name: hunyuan3d
+    runtime: nvidia  # Указываем использование NVIDIA runtime
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - MODEL_CACHE_DIR=/app/cache  # Директория для кэша внутри контейнера
+      - LOG_LEVEL=INFO
+      # Для GPU с ограниченной памятью можно добавить флаг
+      # - HUNYUAN3D_ARGS=--low_vram_mode
+    volumes:
+      - ./data:/app/data      # Для сохранения 3D моделей
+      - ./cache:/app/cache    # Для кэша моделей (важно для скорости!)
+      - ./config:/app/config  # Для файлов конфигурации (опционально)
+    ports:
+      - "7860:7860"           # Порт для Gradio UI
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    # Опциональные ограничения ресурсов
+    # cpus: '4'
+    # mem_limit: 16g
